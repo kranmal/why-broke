@@ -2,7 +2,7 @@
 
 [![tests](https://github.com/kranmal/why-broke/actions/workflows/test.yml/badge.svg)](https://github.com/kranmal/why-broke/actions/workflows/test.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-**New here? Read the [step-by-step guide with screenshots](docs/GUIDE.md), written for non-technical users.**
+**New here? Read the [step-by-step guide with screenshots](docs/GUIDE.md), written for non-technical users** ([web page version](https://claude.ai/artifact/Xwv5mFoogpat51UJWor1B7)).
 
 A "what changed?" time machine for Linux. Snapshots packages, `/etc`, kernel,
 modules and systemd units into SQLite, then answers *what changed since it last worked?*
