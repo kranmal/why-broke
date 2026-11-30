@@ -6,12 +6,6 @@ aims to follow [Semantic Versioning](https://semver.org/) once it reaches 1.0.
 
 ## [Unreleased]
 
-### Added
-- Beginner's guide with screenshots (`docs/GUIDE.md`).
-- `contrib/install-user-timer.sh` to set up (or `--remove`) the per-user timer in one step.
-- `contrib/make_screenshots.py` regenerates the guide's screenshots from a demo scenario.
-- `timeline --color` forces coloured output when piped.
-
 ## [0.1.0] - 2026-11-30
 
 Initial release (MVP).
@@ -28,6 +22,10 @@ Initial release (MVP).
   unless `--apply` is passed.
 - `status`: show database statistics.
 - systemd timer and service units in `contrib/`.
+- Beginner's guide with screenshots (`docs/GUIDE.md`).
+- `contrib/install-user-timer.sh` to set up (or `--remove`) the per-user timer in one step.
+- `contrib/make_screenshots.py` regenerates the guide's screenshots from a demo scenario.
+- `timeline --color` forces coloured output when piped.
 - Project documentation, GitHub issue and pull request templates, and a test
   workflow (Python 3.10–3.13).
 
