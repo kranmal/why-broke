@@ -6,23 +6,9 @@ aims to follow [Semantic Versioning](https://semver.org/) once it reaches 1.0.
 
 ## [Unreleased]
 
-### Added
-- Project documentation: `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`.
-- GitHub issue templates, pull request template, and a test workflow
-  (Python 3.10–3.13).
-- README badges.
-
-### Changed
-- Minimum Python version is now 3.10 (3.9 is end-of-life).
-
-### Security
-- The database is now created with `0600` permissions in a `0700` directory,
-  since it can hold copies of root-only `/etc` files. Previously it used
-  default permissions.
-
 ## [0.1.0] - 2026-11-30
 
-Initial MVP.
+Initial release (MVP).
 
 ### Added
 - `snapshot`: record packages (dpkg, pacman, rpm), `/etc` files, kernel
@@ -36,7 +22,13 @@ Initial MVP.
   unless `--apply` is passed.
 - `status`: show database statistics.
 - systemd timer and service units in `contrib/`.
+- Project documentation, GitHub issue and pull request templates, and a test
+  workflow (Python 3.10–3.13).
+
+### Security
 - Contents of likely-secret files are hashed, never stored.
+- The database is created with `0600` permissions in a `0700` directory,
+  since it can hold copies of root-only `/etc` files.
 
 [Unreleased]: https://github.com/kranmal/why-broke/compare/v0.1.0...HEAD
 [0.1.0]: https://github.com/kranmal/why-broke/releases/tag/v0.1.0
