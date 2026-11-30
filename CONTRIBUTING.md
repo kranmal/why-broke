@@ -43,4 +43,6 @@ No dependencies; Python 3.10+ standard library only.
 2. Make sure `python3 -m unittest discover -s tests` passes.
 3. Describe what changed and which distro you tested on.
 
+Please follow our [Code of Conduct](CODE_OF_CONDUCT.md).
+
 By contributing you agree your work is released under the [MIT License](LICENSE).
