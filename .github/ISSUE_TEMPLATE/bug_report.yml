@@ -1,0 +1,62 @@
+name: Bug report
+description: Something in why-broke isn't working as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! **Before pasting output**, check it for anything private
+        (hostnames, usernames, file paths, journal messages). Timelines can include `/etc` diffs.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you ran, what you expected, and what you got instead.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. why-broke snapshot
+        2. apt install ...
+        3. why-broke timeline --since 1h
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Output / error
+      render: shell
+  - type: input
+    id: version
+    attributes:
+      label: why-broke version
+      description: Output of `why-broke --version` (or the commit hash)
+    validations:
+      required: true
+  - type: input
+    id: distro
+    attributes:
+      label: Distro and version
+      placeholder: Ubuntu 24.04, Arch (rolling), Fedora 41...
+    validations:
+      required: true
+  - type: dropdown
+    id: pm
+    attributes:
+      label: Package manager
+      options: [apt/dpkg, pacman, dnf/rpm, other]
+    validations:
+      required: true
+  - type: dropdown
+    id: root
+    attributes:
+      label: How are you running it?
+      options: [As a normal user, With sudo / as root, systemd timer (user), systemd timer (system)]
+  - type: input
+    id: python
+    attributes:
+      label: Python version
+      description: Output of `python3 --version`
