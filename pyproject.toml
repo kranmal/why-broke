@@ -1,0 +1,16 @@
+[project]
+name = "why-broke"
+version = "0.1.0"
+description = "A 'what changed?' time machine for Linux: packages, /etc, kernel, services and journal errors in one timeline."
+requires-python = ">=3.9"
+dependencies = []
+
+[project.scripts]
+why-broke = "why_broke.cli:main"
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["why_broke"]

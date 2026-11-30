@@ -1,0 +1,6 @@
+[Unit]
+Description=why-broke state snapshot
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/why-broke snapshot

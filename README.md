@@ -1,0 +1,17 @@
+# why-broke
+
+A "what changed?" time machine for Linux. Snapshots packages, `/etc`, kernel,
+modules and systemd units into SQLite, then answers *what changed since it last worked?*
+
+    why-broke snapshot                 # baseline; later runs record diffs
+    why-broke timeline --since 2d      # packages, /etc diffs, failed units + journal errors
+    why-broke suspect wifi             # ranked culprits (audio, wifi, display, bluetooth, boot, …or any keywords)
+    why-broke rollback 42 --apply      # revert change #42 (dry run by default)
+
+Run with `sudo` for full /etc coverage. Install the timer for continuous tracking:
+
+    sudo pip install . && sudo cp contrib/why-broke.* /etc/systemd/system/
+    sudo systemctl enable --now why-broke.timer
+
+Privacy: contents of likely-secret files (keys, shadow, NetworkManager connections) are hashed, never stored.
+Backends: dpkg, pacman, rpm. Zero dependencies (Python stdlib).
