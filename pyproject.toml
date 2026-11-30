@@ -3,6 +3,7 @@ name = "why-broke"
 version = "0.1.0"
 description = "A 'what changed?' time machine for Linux: packages, /etc, kernel, services and journal errors in one timeline."
 requires-python = ">=3.9"
+license = { text = "MIT" }
 dependencies = []
 
 [project.scripts]
