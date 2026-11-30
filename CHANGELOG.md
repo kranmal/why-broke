@@ -6,6 +6,8 @@ aims to follow [Semantic Versioning](https://semver.org/) once it reaches 1.0.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-11-30
+
 ### Added
 - `why-broke ui`: a local, point-and-click web interface (timeline with filters and diffs,
   "find the culprit", snapshot button). Read-only apart from taking snapshots: undoing a change
@@ -44,5 +46,6 @@ Initial release (MVP).
 - The database is created with `0600` permissions in a `0700` directory,
   since it can hold copies of root-only `/etc` files.
 
-[Unreleased]: https://github.com/kranmal/why-broke/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/kranmal/why-broke/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/kranmal/why-broke/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/kranmal/why-broke/releases/tag/v0.1.0

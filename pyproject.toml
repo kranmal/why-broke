@@ -1,6 +1,6 @@
 [project]
 name = "why-broke"
-version = "0.1.0"
+version = "0.2.0"
 description = "A 'what changed?' time machine for Linux: packages, /etc, kernel, services and journal errors in one timeline."
 requires-python = ">=3.10"
 license = { text = "MIT" }
