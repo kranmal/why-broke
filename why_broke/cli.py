@@ -24,7 +24,7 @@ def cmd_snapshot(a, con):
 def cmd_timeline(a, con):
     kinds = a.kind.split(",") if a.kind else None
     print(timeline.render(con, _since(a), show_errors=not a.no_errors, diffs=not a.no_diff,
-                          color=sys.stdout.isatty() and not a.no_color, kinds=kinds))
+                          color=(sys.stdout.isatty() or a.color) and not a.no_color, kinds=kinds))
 
 
 def cmd_suspect(a, con):
@@ -83,6 +83,7 @@ def main(argv=None):
     t.add_argument("--no-errors", action="store_true")
     t.add_argument("--no-diff", action="store_true")
     t.add_argument("--no-color", action="store_true")
+    t.add_argument("--color", action="store_true", help="force colour even when piped")
     t.set_defaults(fn=cmd_timeline)
 
     u = sub.add_parser("suspect", help="rank likely culprits for a symptom (audio, wifi, display, … or keywords)")
