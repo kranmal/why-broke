@@ -1,4 +1,5 @@
 import os
+import shlex
 import shutil
 import subprocess
 import time
@@ -38,3 +39,15 @@ def apply(con, ch, cmd):
         f.write(db.get_blob(con, ch["old"]))
     print("backup saved to", backup)
     return 0
+
+
+def apply_command(db_path, change_id):
+    """Exact shell command that applies a rollback. It always names the database
+    explicitly: under sudo the default database is root's, whose change numbers
+    differ from the user's, so omitting --db could undo the wrong change."""
+    repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    if shutil.which("why-broke"):
+        prefix = "sudo why-broke"
+    else:
+        prefix = "cd %s && sudo python3 -m why_broke" % shlex.quote(repo)
+    return "%s --db %s rollback %d --apply" % (prefix, shlex.quote(db_path), change_id)

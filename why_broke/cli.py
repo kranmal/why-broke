@@ -50,10 +50,11 @@ def cmd_rollback(a, con):
     if cmd:
         print("  $ " + " ".join(cmd))
     if not a.apply:
-        print("(dry run – pass --apply to execute)")
+        print("(dry run – nothing was changed.) To apply it, run:")
+        print("  " + rollback.apply_command(a.db or db.default_path(), a.id))
         return
     if os.geteuid() != 0:
-        sys.exit("needs root: sudo why-broke rollback %s --apply" % a.id)
+        sys.exit("needs root. Run: " + rollback.apply_command(a.db or db.default_path(), a.id))
     sys.exit(rollback.apply(con, ch, cmd))
 
 
@@ -65,6 +66,18 @@ def cmd_status(a, con):
         return
     f = lambda t: time.strftime("%Y-%m-%d %H:%M", time.localtime(t))
     print("%d snapshots (%s → %s), %d changes recorded" % (snaps[0], f(snaps[1]), f(snaps[2]), changes))
+
+
+def cmd_ui(a, con):
+    from . import web
+    path = a.db or db.default_path()
+    if a.demo:
+        import tempfile
+        from . import demo
+        path = os.path.join(tempfile.mkdtemp(), "demo.sqlite")
+        demo.start(path)
+        print("Demo mode: showing a made-up laptop. Nothing from your system is read.")
+    web.serve(path, a.port, not a.no_browser, a.demo)
 
 
 def main(argv=None):
@@ -100,8 +113,14 @@ def main(argv=None):
     st = sub.add_parser("status", help="show database stats")
     st.set_defaults(fn=cmd_status)
 
+    w = sub.add_parser("ui", help="open the graphical interface in your web browser")
+    w.add_argument("--port", type=int, default=8765)
+    w.add_argument("--no-browser", action="store_true", help="don't open a browser window")
+    w.add_argument("--demo", action="store_true", help="show a made-up example laptop")
+    w.set_defaults(fn=cmd_ui)
+
     a = p.parse_args(argv)
-    a.fn(a, db.connect(a.db))
+    a.fn(a, None if a.cmd == "ui" else db.connect(a.db))
 
 
 if __name__ == "__main__":

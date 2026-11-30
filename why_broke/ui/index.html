@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>why-broke</title>
+<style>
+:root{
+  --bg:#f4f6f8;--surface:#fff;--fg:#17212b;--muted:#5b6876;--line:#dde3e9;
+  --accent:#0b6e6e;--accent-fg:#fff;--accent-soft:#e1f2f1;
+  --c-pkg:#0a7a8a;--c-etc:#a56a00;--c-kernel:#7a45c2;--c-module:#2d63c8;--c-unit:#2a8a4a;--c-failed:#c0392b;--c-err:#c0392b;
+  --err-bg:#fdeceb;--warn-bg:#fff4dd;--warn-line:#e6b94d;--code-bg:#eef2f6;--add:#e3f5e8;--del:#fde8e6;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;--mono:ui-monospace,"DejaVu Sans Mono",Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#11161b;--surface:#1a2129;--fg:#e6ebf0;--muted:#9aa7b4;--line:#2b3540;
+  --accent:#4fd1c5;--accent-fg:#06201e;--accent-soft:#16312f;
+  --c-pkg:#56d4dd;--c-etc:#e5c07b;--c-kernel:#d2a8ff;--c-module:#6cb6ff;--c-unit:#7bd88f;--c-failed:#ff7b72;--c-err:#ff7b72;
+  --err-bg:#3a1d1d;--warn-bg:#33290f;--warn-line:#8a6d1f;--code-bg:#0d1217;--add:#16331f;--del:#3a1d1d;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 var(--font)}
+.wrap{max-width:900px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px))}
+header{padding:22px 0 8px;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
+.brand{font-weight:700;font-size:22px;letter-spacing:-.01em}
+.brand small{display:block;font-weight:400;font-size:13px;color:var(--muted);letter-spacing:0}
+.status{display:flex;gap:12px;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:14px}
+button,select,input{font:inherit;color:inherit}
+.btn{background:var(--accent);color:var(--accent-fg);border:0;border-radius:8px;padding:8px 14px;font-weight:600;cursor:pointer}
+.btn:disabled{opacity:.6;cursor:wait}
+.btn.ghost{background:transparent;color:var(--fg);border:1px solid var(--line);font-weight:500}
+.btn.small{padding:4px 10px;font-size:13px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:14px 0 18px}
+.tab{background:none;border:0;padding:10px 16px;border-bottom:3px solid transparent;cursor:pointer;font-weight:600;color:var(--muted)}
+.tab[aria-selected=true]{color:var(--fg);border-bottom-color:var(--accent)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+select,input[type=text]{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+.chip{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 12px;cursor:pointer;font-size:14px;user-select:none}
+.chip input{accent-color:var(--accent)}
+.chip.on{border-color:var(--accent);background:var(--accent-soft)}
+.day{font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:22px 0 8px}
+.card{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--k,var(--line));border-radius:10px;padding:10px 14px;margin:6px 0}
+.card.err{background:var(--err-bg)}
+.row{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.time{font:13px var(--mono);color:var(--muted);min-width:44px}
+.pill{font-size:12px;font-weight:600;border-radius:999px;padding:1px 9px;color:var(--k);border:1px solid var(--k)}
+.title{font-weight:600;flex:1;min-width:200px;overflow-wrap:anywhere}
+.detail{color:var(--muted);font:13.5px var(--mono);overflow-wrap:anywhere;margin-top:2px}
+.actions{margin-left:auto;display:flex;gap:6px}
+pre.diff{margin:10px 0 2px;background:var(--code-bg);border-radius:8px;padding:10px;overflow-x:auto;font:13px/1.5 var(--mono)}
+pre.diff .a{background:var(--add);display:block}pre.diff .d{background:var(--del);display:block}pre.diff .h{color:var(--muted);display:block}
+.empty{text-align:center;color:var(--muted);padding:48px 16px;background:var(--surface);border:1px dashed var(--line);border-radius:12px}
+.empty b{display:block;color:var(--fg);font-size:18px;margin-bottom:6px}
+.warn{background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:10px;padding:10px 14px;margin:0 0 16px;font-size:15px}
+.rank{display:flex;gap:14px;align-items:flex-start}
+.rank .n{font:700 20px var(--font);color:var(--muted);width:28px;flex:none}
+.why{font-size:14px;color:var(--muted);margin-top:4px}
+.meter{height:6px;background:var(--line);border-radius:3px;margin-top:8px;max-width:260px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--accent)}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--fg);max-width:620px;width:calc(100% - 32px);padding:22px}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog h2{margin:0 0 8px;font-size:20px}
+.cmd{display:flex;gap:8px;align-items:flex-start;background:var(--code-bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:10px 0}
+.cmd code{flex:1;font:13px/1.5 var(--mono);overflow-wrap:anywhere;user-select:all}
+.demo{background:var(--accent);color:var(--accent-fg);text-align:center;padding:6px;font-size:14px;font-weight:600}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:14px;max-width:90%}
+[hidden]{display:none!important}
+footer{color:var(--muted);font-size:13px;padding:30px 0 40px}
+</style>
+</head>
+<body>
+<div class="demo" id="demo" hidden>Demo mode: this is a made-up example laptop, not your computer.</div>
+<div class="wrap">
+  <header>
+    <div class="brand">why-broke<small>What changed on this computer?</small></div>
+    <div class="status"><span id="status">Loading…</span><button class="btn" id="snap" type="button">Take snapshot now</button></div>
+  </header>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="t-time" aria-selected="true" aria-controls="p-time">What changed</button>
+    <button class="tab" role="tab" id="t-sus" aria-selected="false" aria-controls="p-sus">Find the culprit</button>
+  </div>
+
+  <main id="p-time" role="tabpanel">
+    <div class="bar">
+      <label>Show <select id="range"><option value="1h">the last hour</option><option value="1d" selected>the last day</option>
+        <option value="3d">the last 3 days</option><option value="1w">the last week</option><option value="30d">the last month</option></select></label>
+      <span id="chips" style="display:contents"></span>
+    </div>
+    <div id="list"></div>
+  </main>
+
+  <main id="p-sus" role="tabpanel" hidden>
+    <p style="margin-top:0">What's not working? Pick one and we'll rank the changes most likely to explain it.</p>
+    <div class="bar" id="symptoms"></div>
+    <form class="bar" id="custom"><input type="text" id="word" placeholder="…or type a word, e.g. printer" size="26" aria-label="Describe the problem in a word"><button class="btn ghost" type="submit">Search</button></form>
+    <label class="bar">Look back <select id="srange"><option value="1d">1 day</option><option value="3d" selected>3 days</option><option value="1w">1 week</option><option value="30d">1 month</option></select></label>
+    <div id="sus"></div>
+  </main>
+  <footer>Everything here stays on your computer. This window never changes your system. To undo something it shows you a command to run yourself.</footer>
+</div>
+
+<dialog id="dlg"><h2>Undo this change</h2><p id="dlg-desc"></p>
+  <div id="dlg-body"></div>
+  <p style="margin-bottom:0;text-align:right"><button class="btn ghost" id="dlg-close" type="button">Close</button></p></dialog>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+const TOKEN="__TOKEN__", DEMO=__DEMO__;
+const KINDS={pkg:"Programs",etc:"Settings files",kernel:"Kernel",module:"Drivers",unit:"Services",failed:"Failures"};
+const SYMPTOMS=[["audio","🔊 Sound"],["wifi","📶 Wi-Fi"],["network","🌐 Internet"],["display","🖥 Screen"],["bluetooth","Bluetooth"],["boot","Starting up"],["power","Battery / power"],["usb","USB devices"],["gpu","Graphics"]];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const colour=k=>`var(--c-${k})`;
+const hhmm=t=>new Date(t*1000).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
+const dayOf=t=>new Date(t*1000).toLocaleDateString([], {weekday:"long",month:"long",day:"numeric"});
+function ago(t){const s=Date.now()/1000-t;if(s<90)return"just now";if(s<5400)return Math.round(s/60)+" min ago";if(s<172800)return Math.round(s/3600)+" hours ago";return Math.round(s/86400)+" days ago"}
+async function api(path,opt){const r=await fetch(path,opt);const j=await r.json();if(!r.ok)throw new Error(j.error||r.statusText);return j}
+function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,3500)}
+
+if(DEMO)$("#demo").hidden=false;
+const kinds=new Set(["pkg","etc","kernel","module","unit","failed","err"]);
+$("#chips").innerHTML=[...Object.entries(KINDS),["err","Errors"]].map(([k,l])=>
+  `<label class="chip on" data-k="${k}"><input type="checkbox" checked> ${l}</label>`).join("");
+$("#chips").addEventListener("change",e=>{const l=e.target.closest(".chip");l.classList.toggle("on",e.target.checked);
+  e.target.checked?kinds.add(l.dataset.k):kinds.delete(l.dataset.k);loadTimeline()});
+$("#range").addEventListener("change",loadTimeline);
+
+function tab(which){for(const [t,p] of [["time","time"],["sus","sus"]]){$("#t-"+t).setAttribute("aria-selected",t===which);$("#p-"+p).hidden=p!==which}}
+$("#t-time").onclick=()=>tab("time");$("#t-sus").onclick=()=>{tab("sus");if(!$("#sus").innerHTML)$("#sus").innerHTML='<div class="empty"><b>Pick what\'s not working above</b>We\'ll look at what changed shortly before it started.</div>'};
+
+async function loadStatus(){
+  try{const s=await api("/api/status");
+    $("#status").textContent=s.snapshots?`Last checked ${ago(s.last)} · ${s.changes} change${s.changes===1?"":"s"} recorded`:"No snapshots yet";
+    return s}catch(e){$("#status").textContent="Can't read the diary: "+e.message}}
+
+function card(e){
+  const k=e.kind,isErr=k==="err";
+  const diff=e.diff?`<pre class="diff" hidden>${e.diff.split("\n").map(l=>`<span class="${l[0]==="+"?"a":l[0]==="-"?"d":"h"}">${esc(l)||" "}</span>`).join("")}</pre>`:"";
+  const times=e.count>1?` <span class="detail">(happened ${e.count} times)</span>`:"";
+  return `<div class="card ${isErr?"err":""}" style="--k:${colour(k)}"><div class="row">
+    <span class="time">${hhmm(e.ts)}</span><span class="pill">${isErr?"Error":KINDS[k]}</span>
+    <span class="title">${esc(e.title)}${times}</span>
+    <span class="actions">${e.diff?'<button class="btn ghost small" data-diff type="button">Show what changed</button>':""}${e.id&&!isErr?`<button class="btn ghost small" data-undo="${e.id}" type="button">Undo…</button>`:""}</span></div>
+    ${e.detail?`<div class="detail">${esc(e.detail)}</div>`:""}${diff}</div>`}
+
+async function loadTimeline(){
+  const box=$("#list");
+  try{
+    const q=new URLSearchParams({since:$("#range").value,kinds:[...kinds].filter(k=>k!=="err").join(","),errors:kinds.has("err")?"1":"0"});
+    if(!q.get("kinds")&&!kinds.has("err")){box.innerHTML='<div class="empty"><b>Nothing selected</b>Tick at least one kind of change above.</div>';return}
+    const {events}=await api("/api/timeline?"+q);
+    if(!events.length){const s=await loadStatus();
+      box.innerHTML=`<div class="empty"><b>Nothing has changed in this time</b>${s&&s.snapshots<=1?"The diary only knows about things that happen after the first snapshot. Come back after you've installed or changed something.":"Try a longer time range."}</div>`;return}
+    let html="",day="";for(const e of events){const d=dayOf(e.ts);if(d!==day){day=d;html+=`<div class="day">${esc(d)}</div>`}html+=card(e)}
+    box.innerHTML=html;
+  }catch(e){box.innerHTML=`<div class="empty"><b>Something went wrong</b>${esc(e.message)}</div>`}
+}
+document.addEventListener("click",e=>{
+  const d=e.target.closest("[data-diff]");
+  if(d){const pre=d.closest(".card").querySelector("pre.diff");pre.hidden=!pre.hidden;d.textContent=pre.hidden?"Show what changed":"Hide";return}
+  const u=e.target.closest("[data-undo]");if(u)undo(+u.dataset.undo);
+});
+
+async function undo(id){
+  const body=$("#dlg-body");$("#dlg-desc").textContent="";body.innerHTML="Checking…";$("#dlg").showModal();
+  try{const r=await api("/api/rollback/"+id);
+    if(!r.ok){$("#dlg-desc").textContent="This kind of change can't be undone automatically.";body.innerHTML=`<p class="detail">${esc(r.reason)}</p>`;return}
+    $("#dlg-desc").textContent=r.description;
+    body.innerHTML=`<p>To do this, open a terminal and paste:</p><div class="cmd"><code>${esc(r.command)}</code><button class="btn small" id="copy" type="button">Copy</button></div>
+      <p class="detail">You'll be asked for your password. This window never makes the change itself, so nothing happens until you run that command.</p>`;
+    $("#copy").onclick=async()=>{try{await navigator.clipboard.writeText(r.command);$("#copy").textContent="Copied"}catch{const c=document.querySelector("#dlg-body code");const rg=document.createRange();rg.selectNodeContents(c);getSelection().removeAllRanges();getSelection().addRange(rg);$("#copy").textContent="Press Ctrl+C"}};
+  }catch(e){body.textContent=e.message}}
+$("#dlg-close").onclick=()=>$("#dlg").close();
+
+$("#snap").onclick=async()=>{const b=$("#snap");b.disabled=true;b.textContent="Saving…";
+  try{const r=await api("/api/snapshot",{method:"POST",headers:{"X-WB-Token":TOKEN}});
+    toast(r.first?"Baseline saved. Changes will show up from now on.":r.changes?`Saved. ${r.changes} new change${r.changes===1?"":"s"} found.`:"Saved. Nothing has changed since last time.");
+    await loadStatus();await loadTimeline()}catch(e){toast(e.message)}finally{b.disabled=false;b.textContent="Take snapshot now"}};
+
+$("#symptoms").innerHTML=SYMPTOMS.map(([k,l])=>`<button class="btn ghost" data-sym="${k}" type="button">${l}</button>`).join("");
+$("#symptoms").addEventListener("click",e=>{const b=e.target.closest("[data-sym]");if(b)findCulprit(b.dataset.sym)});
+$("#custom").addEventListener("submit",e=>{e.preventDefault();const w=$("#word").value.trim();if(w)findCulprit(w)});
+$("#srange").addEventListener("change",()=>{if(findCulprit.last)findCulprit(findCulprit.last)});
+
+async function findCulprit(sym){
+  findCulprit.last=sym;const box=$("#sus");box.innerHTML='<div class="empty">Looking…</div>';
+  try{const r=await api("/api/suspect?"+new URLSearchParams({symptom:sym,since:$("#srange").value}));
+    let html='<div class="warn"><b>These are leads, not proof.</b> Compare them with the "What changed" tab before undoing anything.</div>';
+    if(r.first_error)html+=`<p>First related complaint: <b>${hhmm(r.onset)}</b> on ${esc(dayOf(r.onset))}, from <b>${esc(r.first_error.unit)}</b>: <span class="detail">${esc(r.first_error.msg)}</span></p>`;
+    else html+="<p>The computer's log shows no related complaints, so this ranking uses names and timing only.</p>";
+    if(!r.results.length){box.innerHTML=html+'<div class="empty"><b>No suspicious changes found</b>Try a longer look-back or another word.</div>';return}
+    const max=r.results[0].score;
+    html+=r.results.map((x,i)=>`<div class="card" style="--k:${colour(x.kind)}"><div class="rank"><span class="n">${i+1}</span><div style="flex:1;min-width:0">
+      <div class="row"><span class="pill">${KINDS[x.kind]}</span><span class="title">${esc(x.title)}</span><span class="time">${hhmm(x.ts)}</span>
+      <span class="actions"><button class="btn ghost small" data-undo="${x.id}" type="button">Undo…</button></span></div>
+      ${x.detail?`<div class="detail">${esc(x.detail)}</div>`:""}
+      <div class="why">${esc(x.why.join(" · "))}</div><div class="meter" title="Relative likelihood"><i style="width:${Math.max(6,x.score/max*100)}%"></i></div></div></div></div>`).join("");
+    box.innerHTML=html;
+  }catch(e){box.innerHTML=`<div class="empty"><b>Something went wrong</b>${esc(e.message)}</div>`}}
+
+loadStatus();loadTimeline();
+// deep links: #culprit=audio, #undo=2
+(function(){const m=location.hash.match(/^#(culprit|undo)=(.+)$/);if(!m)return;
+  if(m[1]==="culprit"){tab("sus");findCulprit(decodeURIComponent(m[2]))}else undo(+m[2])})();
+</script>
+</body>
+</html>

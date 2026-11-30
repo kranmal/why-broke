@@ -62,17 +62,22 @@ def describe(ch):
     return "%s %s" % (ch["key"], op)
 
 
-def render(con, since, show_errors=True, diffs=True, color=True, kinds=None):
-    events = [(c["ts"], c["kind"], describe(c), c) for c in fetch_changes(con, since, kinds)]
+def events(con, since, show_errors=True, kinds=None):
+    """Merged, time-sorted [(ts, kind, text, change_or_None)]. Journal errors have kind 'err'."""
+    evs = [(c["ts"], c["kind"], describe(c), c) for c in fetch_changes(con, since, kinds)]
     if show_errors:
         for e in journal.first_seen(journal.errors(since)):
             note = "%s: %s" % (e["unit"], e["msg"][:110])
             if e["count"] > 1:
                 note += "  (x%d)" % e["count"]
-            events.append((e["ts"], "err", note, None))
-    events.sort(key=lambda e: e[0])
+            evs.append((e["ts"], "err", note, None))
+    evs.sort(key=lambda e: e[0])
+    return evs
+
+
+def render(con, since, show_errors=True, diffs=True, color=True, kinds=None):
     out = []
-    for ts, kind, text, ch in events:
+    for ts, kind, text, ch in events(con, since, show_errors, kinds):
         stamp = time.strftime("%m-%d %H:%M", time.localtime(ts))
         tag = ("%-6s" % ("ERROR" if kind == "err" else kind))
         if color:

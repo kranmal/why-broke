@@ -10,7 +10,8 @@ modules and systemd units into SQLite, then answers *what changed since it last 
     why-broke snapshot                 # baseline; later runs record diffs
     why-broke timeline --since 2d      # packages, /etc diffs, failed units + journal errors
     why-broke suspect wifi             # ranked culprits (audio, wifi, display, bluetooth, boot, …or any keywords)
-    why-broke rollback 42 --apply      # revert change #42 (dry run by default)
+    why-broke rollback 42              # preview undoing change #42; prints the exact command to apply it
+    why-broke ui                       # point-and-click app in your browser (add --demo to try it)
 
 Run with `sudo` for full /etc coverage. Install the timer for continuous tracking:
 

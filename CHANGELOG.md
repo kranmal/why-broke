@@ -6,6 +6,16 @@ aims to follow [Semantic Versioning](https://semver.org/) once it reaches 1.0.
 
 ## [Unreleased]
 
+### Added
+- `why-broke ui`: a local, point-and-click web interface (timeline with filters and diffs,
+  "find the culprit", snapshot button). Read-only apart from taking snapshots: undoing a change
+  shows the command to run instead of running it. `--demo` shows a made-up example laptop.
+
+### Fixed
+- `rollback` now prints the exact command to apply, including `--db`. Previously, applying with
+  `sudo` used root's database, where change numbers differ from the user's, so `--apply` could
+  fail or undo the wrong change.
+
 ## [0.1.0] - 2026-11-30
 
 Initial release (MVP).

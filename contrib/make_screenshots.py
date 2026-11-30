@@ -14,48 +14,12 @@ import re
 import subprocess
 import sys
 import tempfile
-import time
-from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from why_broke import cli, collectors, db  # noqa: E402
+from why_broke import cli, db, demo, web  # noqa: E402
 
 OUT = os.path.join(ROOT, "docs", "images")
-H = 3600
-
-ALSA_BEFORE = """monitor.alsa.rules = [
-  {
-    matches = [ { node.name = "~alsa_output.*" } ]
-    actions = { update-props = { session.suspend-timeout-seconds = 5 } }
-  }
-]
-"""
-ALSA_AFTER = """monitor.alsa.rules = [
-  {
-    matches = [ { node.name = "~alsa_output.*" } ]
-    actions = { update-props = { api.alsa.use-acp = false } }
-  }
-]
-"""
-FILES = {"/etc/hosts": "127.0.0.1 localhost\n",
-         "/etc/wireplumber/wireplumber.conf.d/50-alsa.conf": ALSA_BEFORE}
-PKGS = {"pipewire": "1.0.5-1", "wireplumber": "0.4.17-1", "firefox": "130.0", "vim": "9.1.0016",
-        "bluez": "5.72-0ubuntu3", "linux-image-6.8.0-45-generic": "6.8.0-45.45"}
-MODS = {"snd_hda_intel": "loaded", "snd_hda_codec_realtek": "loaded", "btusb": "loaded"}
-KERNEL = {"release": "6.8.0-45-generic"}
-FAILED = {}
-ERRORS = []
-
-
-def fake_etc(*_a, **_k):
-    import hashlib
-    hashes, contents = {}, {}
-    for p, t in FILES.items():
-        b = t.encode()
-        h = hashlib.sha256(b).hexdigest()
-        hashes[p], contents[h] = h, b
-    return hashes, contents
 
 
 def run(argv):
@@ -63,41 +27,6 @@ def run(argv):
     with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(io.StringIO()):
         cli.main(argv)
     return buf.getvalue().rstrip("\n")
-
-
-def build_scenario(dbpath, shots):
-    from why_broke import snapshot
-    now = time.time()
-    con = db.connect(dbpath)
-    snap = lambda ago: snapshot.take(con, "/etc", now=now - ago)
-
-    shots["snapshot-first"] = ("why-broke snapshot", run(["--db", dbpath, "snapshot"]))
-    # the CLI call above stamped "now"; rewind it so history looks 3 days old
-    con.execute("UPDATE snapshots SET ts=?", (now - 72 * H,))
-    con.commit()
-
-    PKGS["firefox"] = "131.0"
-    snap(30 * H)                                    # a harmless update
-
-    PKGS.update({"pipewire": "1.2.0-1", "wireplumber": "0.5.2-1", "vim": "9.1.0100",
-                 "linux-image-6.8.0-48-generic": "6.8.0-48.48"})
-    FILES["/etc/wireplumber/wireplumber.conf.d/50-alsa.conf"] = ALSA_AFTER
-    snap(20 * H)                                    # the big evening update
-
-    KERNEL["release"] = "6.8.0-48-generic"          # reboot into new kernel
-    del MODS["snd_hda_codec_realtek"]
-    MODS["snd_sof_pci_intel_tgl"] = "loaded"
-    FAILED["wireplumber.service"] = "failed"
-    snap(19 * H)
-
-    t = now - 19 * H + 90
-    ERRORS.extend([
-        {"ts": t, "unit": "wireplumber", "msg": "Failed to open ALSA device 'hw:0,0'"},
-        {"ts": t + 2, "unit": "wireplumber", "msg": "Failed to open ALSA device 'hw:0,0'"},
-        {"ts": t + 9, "unit": "pipewire", "msg": "alsa_output: node entered error state"},
-        {"ts": t + 60, "unit": "wireplumber", "msg": "Failed to open ALSA device 'hw:0,0'"},
-    ])
-    return con, now
 
 
 def render_png(title, command, output, path):
@@ -144,30 +73,71 @@ pre{margin:0;padding:%dpx;color:#d7dae0;font:inherit;white-space:pre}
                        check=True, capture_output=True, timeout=120)
 
 
+def ui_shots(dbpath):
+    """Screenshots of the web UI. The page's data requests are answered from
+    JSON fetched up front, so the page is fully drawn when Firefox captures it."""
+    import json
+    import threading
+    import urllib.request
+    from http.server import ThreadingHTTPServer
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), web.make_handler(dbpath, "t", 0, True))
+    port = srv.server_address[1]
+    srv.RequestHandlerClass = web.make_handler(dbpath, "t", port, True)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    get = lambda path: json.load(urllib.request.urlopen("http://127.0.0.1:%d%s" % (port, path)))
+    try:
+        tl = get("/api/timeline?since=3d&kinds=pkg,etc,kernel,module,unit,failed&errors=1")
+        pipewire = next(e["id"] for e in tl["events"] if e["title"] == "Program updated: pipewire")
+        data = {"/api/status": get("/api/status"), "/api/timeline": tl,
+                "/api/suspect": get("/api/suspect?symptom=audio&since=3d"),
+                "/api/rollback/%d" % pipewire: get("/api/rollback/%d" % pipewire)}
+        page = urllib.request.urlopen("http://127.0.0.1:%d/" % port).read().decode()
+    finally:
+        srv.shutdown()
+    # show what a real user would see, not this machine's paths
+    data = json.loads(json.dumps(data).replace(ROOT, "~/why-broke").replace(dbpath, "~/.local/share/why-broke/db.sqlite"))
+    page = page.replace('<html lang="en">', '<html lang="en" data-theme="light">')
+    page = page.replace("async function api(path,opt){", "const DATA=%s;\nasync function api(path,opt){return DATA[path.split('?')[0]]}\nasync function _api(path,opt){" % json.dumps(data))
+    page = page.replace('<option value="1d" selected>', '<option value="1d">').replace('<option value="3d">the last 3 days', '<option value="3d" selected>the last 3 days')
+
+    def shot(name, w, h, extra_js=""):
+        html_ = page.replace("</body>", "<script>%s</script></body>" % extra_js)
+        with tempfile.TemporaryDirectory(dir=os.path.expanduser("~")) as d:
+            src = os.path.join(d, "u.html")
+            open(src, "w").write(html_)
+            out = os.path.join(OUT, name)
+            subprocess.run(["firefox", "--headless", "--screenshot", out, "--window-size=%d,%d" % (w, h),
+                            "file://" + src], check=True, capture_output=True, timeout=120)
+        print("wrote", os.path.relpath(out, ROOT))
+    shot("06-ui-timeline.png", 980, 1020,
+         "document.querySelector('[data-diff]').click();")
+    shot("07-ui-culprit.png", 980, 1180, "tab('sus');findCulprit('audio');")
+    shot("08-ui-undo.png", 980, 640, "undo(%d);" % pipewire)
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     work = tempfile.mkdtemp()
     dbpath = os.path.join(work, "demo.sqlite")
+    shown = "~/.local/share/why-broke/db.sqlite"   # what a real user would see
     shots = {}
-    patches = [
-        mock.patch.object(collectors, "packages", lambda: dict(PKGS)),
-        mock.patch.object(collectors, "modules", lambda: dict(MODS)),
-        mock.patch.object(collectors, "kernel", lambda: dict(KERNEL)),
-        mock.patch.object(collectors, "units", lambda: {"wireplumber.service": "enabled"}),
-        mock.patch.object(collectors, "failed", lambda: dict(FAILED)),
-        mock.patch.object(collectors, "etc", fake_etc),
-        mock.patch("why_broke.journal.errors", lambda since, *a, **k: [e for e in ERRORS if e["ts"] >= since]),
-    ]
+    demo.reset()
+    patches = demo.patches()
     for p in patches:
         p.start()
     try:
-        con, now = build_scenario(dbpath, shots)
+        # first-run screenshot: real output from a brand-new database
+        shots["snapshot-first"] = ("why-broke snapshot", run(["--db", os.path.join(work, "new.sqlite"), "snapshot"]))
+        demo.reset()
+        con = demo.build(dbpath)
         shots["status"] = ("why-broke status", run(["--db", dbpath, "status"]))
         shots["timeline"] = ("why-broke timeline --since 2d",
                              run(["--db", dbpath, "timeline", "--since", "2d", "--color"]))
         shots["suspect"] = ("why-broke suspect audio", run(["--db", dbpath, "suspect", "audio"]))
         rid = con.execute("SELECT id FROM changes WHERE kind='pkg' AND key='pipewire'").fetchone()[0]
-        shots["rollback"] = ("why-broke rollback %d" % rid, run(["--db", dbpath, "rollback", str(rid)]))
+        shots["rollback"] = ("why-broke rollback %d" % rid,
+                             run(["--db", dbpath, "rollback", str(rid)]).replace(dbpath, shown).replace(ROOT, "~/why-broke"))
+        ui_shots(dbpath)
     finally:
         for p in patches:
             p.stop()

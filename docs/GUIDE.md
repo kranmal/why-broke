@@ -120,7 +120,39 @@ That's all the setup. Now go about your day. 🎉
 
 ---
 
-## 6. Something broke: what changed?
+## 6. Prefer clicking? Use the app
+
+If you'd rather not type commands, why-broke has a point-and-click app. Run:
+
+```
+python3 -m why_broke ui
+```
+
+Your web browser opens with the app. It runs only on your own computer: nothing
+is sent over the internet. (Press **Ctrl + C** in the terminal to close it.)
+
+![The What changed tab](images/06-ui-timeline.png)
+
+- **What changed** lists everything the diary recorded, newest at the bottom.
+  Pick a time range at the top and tick or untick the kinds of change you care
+  about. **Show what changed** on a settings file shows the before and after.
+- **Find the culprit** (below) lets you click what's not working, like *Sound*
+  or *Wi-Fi*, and ranks the likely causes.
+- **Take snapshot now** adds a page to the diary right away.
+
+![The Find the culprit tab](images/07-ui-culprit.png)
+
+**Undo…** never changes anything itself. It shows you a command to paste into
+a terminal, where you'll be asked for your password:
+
+![The undo window](images/08-ui-undo.png)
+
+> **Want to try it first?** `python3 -m why_broke ui --demo` opens the app on
+> the made-up example laptop used in this guide.
+
+---
+
+## 7. Something broke: what changed?
 
 Say your sound stops working. Open a terminal in the `why-broke` folder and ask
 for everything that changed in the last two days:
@@ -158,7 +190,7 @@ Each line is one thing that happened, oldest at the top:
 
 ---
 
-## 7. Which change is the culprit?
+## 8. Which change is the culprit?
 
 A long timeline can be overwhelming. Tell why-broke what's wrong and it ranks
 the changes for you:
@@ -188,7 +220,7 @@ any word of your own (for example `printer`).
 
 ---
 
-## 8. Undoing a change
+## 9. Undoing a change
 
 Found a suspect? Use its `#` number from the timeline. Here we try to undo
 change **#2**, the pipewire update:
@@ -202,12 +234,18 @@ python3 -m why_broke rollback 2
 **This only shows what it *would* do.** Nothing has changed yet. That's the
 safety net: you can read the plan first.
 
-If it looks right, run the real thing. It needs administrator rights, so
-you'll be asked for your password:
+If it looks right, run the real thing. The preview ends by printing the **exact
+command to run**. Copy and paste that one. It needs administrator rights, so
+you'll be asked for your password. It looks like this:
 
 ```
-sudo python3 -m why_broke rollback 2 --apply
+sudo python3 -m why_broke --db ~/.local/share/why-broke/db.sqlite rollback 2 --apply
 ```
+
+> **Why is that long?** The `--db …` part tells why-broke *which diary* the
+> change number comes from. Without it, `sudo` would look in a different
+> (administrator's) diary, where `#2` could be a completely different change.
+> Always copy the printed command instead of typing your own.
 
 What it can undo:
 
@@ -228,7 +266,7 @@ computer afterwards if the problem was with hardware.
 
 ---
 
-## 9. Common questions
+## 10. Common questions
 
 **Will it slow down my computer?** No. A snapshot takes a few seconds twice an
 hour and the diary is tiny, since only differences are stored.
@@ -268,8 +306,9 @@ pasting any output, look it over and remove anything private.
 | See what changed recently | `python3 -m why_broke timeline --since 2d` |
 | Find the likely cause of a problem | `python3 -m why_broke suspect wifi` |
 | Preview undoing change #7 | `python3 -m why_broke rollback 7` |
-| Actually undo change #7 | `sudo python3 -m why_broke rollback 7 --apply` |
+| Actually undo change #7 | Run the command printed under the preview (it ends in `--apply`) |
 | Check the diary | `python3 -m why_broke status` |
+| Open the point-and-click app | `python3 -m why_broke ui` |
 | Start automatic watching | `./contrib/install-user-timer.sh` |
 | Stop automatic watching | `./contrib/install-user-timer.sh --remove` |
 

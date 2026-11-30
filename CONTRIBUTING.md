@@ -22,6 +22,8 @@ No dependencies; Python 3.10+ standard library only.
 | `why_broke/suspect.py` | Symptom topics (`TOPICS`) and culprit scoring. |
 | `why_broke/rollback.py` | Revert plans for changes. |
 | `why_broke/cli.py` | Argument parsing and commands. |
+| `why_broke/web.py`, `why_broke/ui/index.html` | Local web UI (stdlib server + one HTML file). Keep it read-only apart from snapshots, and keep the Host/token checks. |
+| `why_broke/demo.py` | Made-up laptop used by `ui --demo` and the screenshots. |
 
 ## Good first contributions
 
@@ -34,7 +36,8 @@ No dependencies; Python 3.10+ standard library only.
 - Keep it dependency-free.
 - Collectors must be best-effort: a missing tool or permission error returns `{}`, never raises.
 - **Never store secrets.** Files that may contain credentials are hashed only (see `SECRET_HINTS`). Extend that list if you add a collector that could capture sensitive data.
-- Rollback must stay a dry run unless `--apply` is passed.
+- Rollback must stay a dry run unless `--apply` is passed, and the web UI must never apply one.
+- Regenerate screenshots with `python3 contrib/make_screenshots.py` (needs Firefox) after UI or output changes.
 - Add or update a test for behaviour changes. CI runs on Python 3.10–3.13.
 
 ## Pull requests
