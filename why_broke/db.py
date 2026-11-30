@@ -32,8 +32,14 @@ def default_path():
 
 def connect(path=None):
     path = path or default_path()
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    con = sqlite3.connect(path)
+    # The DB can hold copies of root-only /etc files, so keep it private.
+    os.makedirs(os.path.dirname(path), mode=0o700, exist_ok=True)
+    old_umask = os.umask(0o077)
+    try:
+        con = sqlite3.connect(path)
+    finally:
+        os.umask(old_umask)
+    os.chmod(path, 0o600)
     con.row_factory = sqlite3.Row
     con.executescript(SCHEMA)
     return con
