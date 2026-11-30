@@ -1,5 +1,7 @@
 # why-broke
 
+[![tests](https://github.com/kranmal/why-broke/actions/workflows/test.yml/badge.svg)](https://github.com/kranmal/why-broke/actions/workflows/test.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 A "what changed?" time machine for Linux. Snapshots packages, `/etc`, kernel,
 modules and systemd units into SQLite, then answers *what changed since it last worked?*
 
